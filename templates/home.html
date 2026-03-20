@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block home_content %}
+<section class="hero">
+    <div class="hero-grid">
+        <div>
+            <div class="chips">
+                <span class="chip">Fast delivery ⏱️ 30-40 mins</span>
+                <span class="chip">No minimum order</span>
+                <span class="chip">Live order tracking</span>
+            </div>
+            
+            <h1 class="headline">Order food & groceries from the best near you.</h1>
+            <p class="sub">Discover top restaurants, instant groceries, and late-night cravings — delivered with a dash of speed and a sprinkle of savings.</p>
+            
+            <div class="searchbar">
+                <label class="input" aria-label="Search">
+                    <span>🔎</span>
+                    <input id="search" placeholder="Search for restaurant, item or more">
+                </label>
+                <button class="btn" id="findBtn">Find food</button>
+            </div>
+            
+            <!-- Admin links -->
+            {% if session.get('logged_in_user') %}
+            <div class="admin-links">
+                <a href="/admin/add_customer">Add Customer</a>
+                <a href="/admin/add_food">Add Food</a>
+                <a href="/admin/add_employee">Add Employee</a>
+                <a href="/admin/view_records">View Records</a>
+            </div>
+            {% endif %}
+
+            <div class="scroller" aria-label="Popular categories">
+                <article class="cat"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400&auto=format&fit=crop" alt="Biryani">
+                    <div><b>Biryani</b><div class="muted">Smoky & flavorful</div></div>
+                </article>
+                <article class="cat"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=400&auto=format&fit=crop" alt="Pizza">
+                    <div><b>Pizza</b><div class="muted">Cheesy goodness</div></div>
+                </article>
+                <article class="cat"><img src="https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=400&auto=format&fit=crop" alt="Burgers">
+                    <div><b>Burgers</b><div class="muted">Grilled & juicy</div></div>
+                </article>
+                <article class="cat"><img src="https://images.unsplash.com/photo-1604908554028-0508d2b36446?q=80&w=400&auto=format&fit=crop" alt="Desserts">
+                    <div><b>Desserts</b><div class="muted">Sweet treats</div></div>
+                </article>
+                <article class="cat"><img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=400&auto=format&fit=crop" alt="South Indian">
+                    <div><b>South Indian</b><div class="muted">Crisp & comforting</div></div>
+                </article>
+            </div>
+        </div>
+        <div style="position:relative;min-height:420px">
+            <img class="float" width="180" height="180" alt="Burger" src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=360&auto=format&fit=crop">
+            <img class="float" width="220" height="220" alt="Biryani" src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=440&auto=format&fit=crop">
+            <img class="float" width="140" height="140" alt="Donut" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=280&auto=format&fit=crop">
+        </div>
+    </div>
+</section>
+
+<section class="offers section" id="offers">
+    <div class="offer">🔥 50% OFF up to ₹120 on first 2 orders. Use code <u>NEW50</u></div>
+    <div class="offer">💳 20% OFF with HDFC cards every Friday</div>
+    <div class="offer">🛒 Instagroceries delivered in minutes — Try now</div>
+</section>
+
+<section class="section">
+    <h2>Top picks in <span id="city2">Calcutta</span></h2>
+    <p class="muted">Handpicked restaurants with great ratings and fast delivery.</p>
+    <div class="grid" id="grid">
+        {% for r in foods %}
+        <article class="card">
+            <div class="ratio">
+                <img loading="lazy" src="{{ r.img_url }}" alt="{{ r.name }}" onload="this.style.opacity=1; this.parentElement.style.animation='none'">
+            </div>
+            <div class="content">
+                <div class="title">{{ r.name }}</div>
+                <div class="muted">{{ r.tags }}</div>
+                <div class="meta">
+                    <span class="badge rating">⭐ {{ r.rating }}</span>
+                    <span class="badge">⏱️ {{ r.prep_time }} mins</span>
+                    <span class="badge">₹{{ "%.2f"|format(r.price) }}</span>
+                </div>
+                <button class="add-to-cart-btn" data-food-id="{{ r.id }}">Add to Cart</button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta-banner">
+    <div>
+        <b>Get it on the go.</b>
+        <div class="muted">Track orders live, unlock deals, and reorder in seconds.</div>
+    </div>
+    <div class="store">
+        <a href="#">📱 App Store</a>
+        <a href="#">▶️ Play Store</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Search filter logic
+    const searchInput = document.getElementById('search');
+    const findBtn = document.getElementById('findBtn');
+    
+    function filter() {
+        if (!searchInput) return;
+        const q = searchInput.value.toLowerCase().trim();
+        const cards = document.querySelectorAll('#grid .card');
+        
+        cards.forEach(card => {
+            const title = card.querySelector('.title').textContent.toLowerCase();
+            const tags = card.querySelector('.muted').textContent.toLowerCase();
+            if (title.includes(q) || tags.includes(q)) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    if (findBtn) {
+        findBtn.addEventListener('click', filter);
+    }
+    if (searchInput) {
+        searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') filter(); });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Swifty — Food & Groceries Delivered</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if not is_home %}other-page{% endif %}" {% if bg_image %}style="background-image: url('{{ bg_image }}');"{% endif %}>
+    <div class="toast" id="toast">Item added to cart!</div>
+    
+    <header class="header">
+        <div class="container nav">
+            <a href="/" class="brand">
+                <div class="logo"></div> Swifty
+            </a>
+            <div class="nav-actions">
+                <span class="pill">📍 <span id="city">Calcutta</span></span>
+                {% if session.get('logged_in_user') %}
+                    <a href="/my_orders" id="myOrdersBtn" class="btn secondary">My Orders</a>
+                    <a href="/logout" class="btn secondary" style="color:red; border-color:red;">Logout</a>
+                {% else %}
+                    <a href="/my_orders" id="myOrdersBtn" class="btn secondary" style="display:none;">My Orders</a>
+                    <button class="btn" id="loginBtn">Sign in</button>
+                {% endif %}
+                <a href="/cart" class="btn secondary">Cart <span id="cart-count">0</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if is_home %}
+            {% block home_content %}{% endblock %}
+        {% else %}
+            <div class="centered-content-wrapper">
+                {% block content %}{% endblock %}
+            </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <div class="footgrid">
+            <div>
+                <a href="/" class="brand" style="margin-bottom:8px">
+                    <div class="logo"></div> Swifty
+                </a>
+                <div class="muted">Built as a modern learning project inspired by the best food delivery UIs.</div>
+            </div>
+            <div>
+                <b>Company</b>
+                <ul style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px">
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Help & Support</a></li>
+                </ul>
+            </div>
+            <div>
+                <b>Explore</b>
+                <ul style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px">
+                    <li><a href="#">Restaurants near me</a></li>
+                    <li><a href="#">Grocery stores</a></li>
+                    <li><a href="#">Cuisines</a></li>
+                </ul>
+            </div>
+            <div>
+                <b>Legal</b>
+                <ul style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px">
+                    <li><a href="#">Terms</a></li>
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Cookies</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="login-modal">
+      <div class="login-modal-content">
+        <span class="close-btn">&times;</span>
+        <h2>Sign In</h2>
+        <form id="otpForm">
+          <div class="form-group">
+              <input type="email" id="email_otp" name="email" placeholder=" " required>
+              <label for="email_otp">Email Address</label>
+          </div>
+          <button type="submit" class="btn" style="width:100%">Send OTP</button>
+        </form>
+        <form id="verifyOtpForm" style="display:none;">
+          <div class="form-group">
+              <input type="text" id="otp" name="otp" placeholder=" " required maxlength="6">
+              <label for="otp">Enter OTP</label>
+          </div>
+          <button type="submit" class="btn" style="width:100%">Verify & Login</button>
+        </form>
+        <p id="loginMsg" style="text-align:center; margin-top:10px;"></p>
+      </div>
+    </div>
+
+    <!-- Right Side Cart Drawer (Phase 4 UI Element) -->
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <div id="cartDrawer">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="cart-close" id="closeCartDrawer">&times;</button>
+        </div>
+        <div class="cart-items" id="drawerCartItems">
+            Loading...
+        </div>
+        <div class="cart-footer">
+            <h3 style="margin-top:0; display:flex; justify-content:space-between;">
+                <span>Total:</span> <span id="drawerCartTotal">₹0</span>
+            </h3>
+            <a href="/cart" class="btn" style="display:block; text-align:center; width:100%; text-decoration:none;">Go to Checkout</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

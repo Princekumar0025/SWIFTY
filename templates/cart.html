@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="checkout-summary">
+    <h2>Your Cart</h2>
+    {% if not cart_items %}
+        <p style="text-align: center;">Your cart is empty.</p>
+        <a href="/" class="btn secondary" style="display:block; text-align:center; margin-top: 20px;">Go to Homepage</a>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ "%.2f"|format(item.price) }}</td>
+                    <td>₹{{ "%.2f"|format(item.total) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <h3 style="text-align:right;">Total: ₹{{ "%.2f"|format(total_price) }}</h3>
+        
+        <form action="/api/create-checkout-session" method="POST" style="margin-top:20px;">
+            <h3>Delivery Details</h3>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <input type="text" name="address" id="address" placeholder=" " required>
+                <label for="address">Delivery Address</label>
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Place Order</button>
+        </form>
+        <a href="/" style="display:block; text-align:center; margin-top:20px; color:var(--accent);">Continue Shopping</a>
+    {% endif %}
+</div>
+
+{% if top_recs %}
+<div class="recommendations">
+    <h3>Our Top Recommendations for You</h3>
+    <div>
+        {% for rec in top_recs %}
+        <div class="rec-item">
+            <img src="{{ rec.img_url }}" alt="{{ rec.name }}">
+            <div class="rec-details">
+                <strong>{{ rec.name }}</strong>
+                <p style="margin:0; font-size:0.9em;">⭐ {{ rec.rating }} | ₹{{ "%.2f"|format(rec.price) }}</p>
+                <p style="margin:0; font-size:0.8em; color:#ccc;">{{ rec.quality }}</p>
+                <button class="add-to-cart-btn" data-food-id="{{ rec.id }}" style="margin-top:10px; padding: 6px 12px; width:auto;">Add to Cart</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

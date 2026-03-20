@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="checkout-summary" style="max-width: 900px;">
+    <h2>My Orders</h2>
+    <div id="order-history-list">
+        {% if not orders %}
+            <p style='text-align:center;'>You have no past orders.</p>
+        {% else %}
+            {% for order in orders %}
+            <div class="order-history-item">
+                <h4 style="margin-top:0; color:#ffcc29;">Tracking ID: {{ order.tracking_id }}</h4>
+                <p><strong>Status:</strong> <span class="order-status" data-id="{{ order.tracking_id }}">{{ order.status }}</span></p>
+                <p><strong>Items:</strong></p>
+                <ul style="padding-left: 20px; color:#ddd;">
+                    {% for item in order.items %}
+                    <li>{{ item.name }} (x{{ item.quantity }})</li>
+                    {% endfor %}
+                </ul>
+                <p><strong>Total Price:</strong> ₹{{ "%.2f"|format(order.total_price) }}</p>
+                <p><strong>Delivery Address:</strong> {{ order.address }}</p>
+                <p style="font-size: 0.85em; color:#aaa; margin-bottom:0;"><strong>Order Date:</strong> {{ order.created_at }}</p>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    <a href="/" class="btn secondary" style="display:block; text-align:center; margin-top:20px;">Back to Home</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateOrderStatus() {
+    const statusSpans = document.querySelectorAll('.order-status');
+    statusSpans.forEach(span => {
+        const trackingId = span.dataset.id;
+        fetch('/api/order_status/' + trackingId)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.status !== span.textContent) {
+                span.textContent = data.status;
+                span.style.color = '#22c55e'; // Highlight update
+                setTimeout(() => span.style.color = '', 2000);
+            }
+        });
+    });
+}
+
+// Poll every 5 seconds for status updates
+if (document.querySelectorAll('.order-status').length > 0) {
+    setInterval(updateOrderStatus, 5000);
+}
+</script>
+{% endblock %}
