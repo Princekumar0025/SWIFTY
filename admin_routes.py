@@ -15,8 +15,8 @@ def get_db_connection():
     return mysql.connector.connect(**DB_CONFIG)
 
 def is_admin():
-    # Simple check for demo purposes
-    return session.get('logged_in_user') is not None
+    # RBAC constraint for staff and admins only
+    return session.get('logged_in_employee') is not None
 
 @admin_bp.route('/<form_name>', methods=['GET'])
 def render_admin_form(form_name):

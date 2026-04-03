@@ -16,13 +16,22 @@
                 <div class="logo"></div> Swifty
             </a>
             <div class="nav-actions">
-                <span class="pill">📍 <span id="city">Calcutta</span></span>
-                {% if session.get('logged_in_user') %}
-                    <a href="/my_orders" id="myOrdersBtn" class="btn secondary">My Orders</a>
-                    <a href="/logout" class="btn secondary" style="color:red; border-color:red;">Logout</a>
+                <span class="pill" style="margin-right: 10px; background: #e0e7ff; color: #1e40af; font-weight:bold;"><a href="/ai-agent" style="text-decoration:none; color:inherit;">🤖 AI Agent</a></span>
+                <span class="pill" style="margin-right: 10px; background: #fee2e2; color: #991b1b; font-weight:bold;"><a href="/waitlist" style="text-decoration:none; color:inherit;">✨ VIP Club</a></span>
+                <span class="pill" style="cursor:pointer; background: #f3f4f6; color: #111; font-weight:bold;" onclick="document.getElementById('locationModal').style.display='block'">📍 <span id="city">{{ session.get('location', 'Koramangala') }}</span></span>
+                {% if session.get('logged_in_user') or session.get('logged_in_employee') %}
+                    {% if session.get('logged_in_employee') %}
+                        <a href="/admin/view_records" id="adminPortalBtn" class="btn secondary" style="background:#ffcc29; color:black; border:none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">Admin Dashboard</a>
+                    {% else %}
+                        <a href="/admin/view_records" id="adminPortalBtn" class="btn secondary" style="display:none; background:#ffcc29; color:black; border:none;">Admin Dashboard</a>
+                        <a href="/my_orders" id="myOrdersBtn" class="btn secondary">My Orders</a>
+                    {% endif %}
+                    <a href="/logout" class="btn secondary" id="logoutBtn" style="color:red; border-color:red;">Logout</a>
                 {% else %}
+                    <a href="/admin/view_records" id="adminPortalBtn" class="btn secondary" style="display:none; background:#ffcc29; color:black; border:none;">Admin Dashboard</a>
                     <a href="/my_orders" id="myOrdersBtn" class="btn secondary" style="display:none;">My Orders</a>
                     <button class="btn" id="loginBtn">Sign in</button>
+                    <a href="/logout" class="btn secondary" id="logoutBtn" style="display:none; color:red; border-color:red;">Logout</a>
                 {% endif %}
                 <a href="/cart" class="btn secondary">Cart <span id="cart-count">0</span></a>
             </div>
@@ -81,8 +90,14 @@
         <h2>Sign In</h2>
         <form id="otpForm">
           <div class="form-group">
-              <input type="email" id="email_otp" name="email" placeholder=" " required>
-              <label for="email_otp">Email Address</label>
+              <input type="text" id="email_otp" name="email" placeholder=" " required>
+              <label for="email_otp">Email Address or Mobile Number</label>
+          </div>
+          <div class="form-group">
+              <select id="login_role" name="role" required style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; width: 100%; font-size: 14px; background: white;">
+                  <option value="customer">Customer</option>
+                  <option value="employee">Employee / Admin</option>
+              </select>
           </div>
           <button type="submit" class="btn" style="width:100%">Send OTP</button>
         </form>
@@ -94,6 +109,31 @@
           <button type="submit" class="btn" style="width:100%">Verify & Login</button>
         </form>
         <p id="loginMsg" style="text-align:center; margin-top:10px;"></p>
+      </div>
+    </div>
+
+    <!-- Location Selection Modal -->
+    <div id="locationModal" class="login-modal">
+      <div class="login-modal-content" style="max-width: 400px; text-align: center;">
+        <span class="close-btn" onclick="document.getElementById('locationModal').style.display='none'">&times;</span>
+        <h2>Select Delivery Location</h2>
+        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Choose a city to find nearby restaurants.</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn" onclick="useCurrentLocation()" style="width:100%; text-align:center; padding: 15px; background: #e23744; color:white; font-weight:bold; border:none; border-radius: 8px; cursor:pointer;">🌍 Use Current Location</button>
+            
+            <div style="margin: 5px 0; color: #aaa; font-size: 12px; text-transform:uppercase; font-weight:bold;">Or Type Manually</div>
+            <div style="display:flex; gap: 8px;">
+                <input type="text" id="manualCity" placeholder="E.g. South Delhi..." onkeypress="if(event.key === 'Enter') setManualLocation()" style="flex:1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;">
+                <button class="btn secondary" onclick="setManualLocation()" style="padding: 0 20px;">Search</button>
+            </div>
+
+            <div style="margin: 5px 0; color: #aaa; font-size: 12px; text-transform:uppercase; font-weight:bold;">Popular Cities</div>
+            <button class="btn secondary" onclick="setLocation('Koramangala')" style="width:100%; text-align:left; padding: 15px;">📍 Koramangala, Bengaluru</button>
+            <button class="btn secondary" onclick="setLocation('Indiranagar')" style="width:100%; text-align:left; padding: 15px;">📍 Indiranagar, Bengaluru</button>
+            <button class="btn secondary" onclick="setLocation('Salt Lake')" style="width:100%; text-align:left; padding: 15px;">📍 Salt Lake Sector V, Kolkata</button>
+            <button class="btn secondary" onclick="setLocation('Bandra')" style="width:100%; text-align:left; padding: 15px;">📍 Bandra West, Mumbai</button>
+        </div>
       </div>
     </div>
 
@@ -114,6 +154,59 @@
             <a href="/cart" class="btn" style="display:block; text-align:center; width:100%; text-decoration:none;">Go to Checkout</a>
         </div>
     </div>
+
+    <script>
+    function setLocation(city) {
+        if (!city) return;
+        fetch('/api/set_location', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ city: city })
+        }).then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                window.location.reload();
+            }
+        });
+    }
+
+    function setManualLocation() {
+        const city = document.getElementById('manualCity').value.trim();
+        if (city) setLocation(city);
+    }
+
+    function useCurrentLocation() {
+        if (navigator.geolocation) {
+            const locBtn = document.querySelector('button[onclick="useCurrentLocation()"]');
+            const originalText = locBtn.innerText;
+            locBtn.innerText = "⏳ Locating...";
+            document.getElementById('city').innerText = "Locating...";
+            
+            navigator.geolocation.getCurrentPosition(position => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                // Reverse Geocode using free OpenStreetMap API
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+                .then(res => res.json())
+                .then(data => {
+                    // Extremely safe null checking
+                    const city = (data && data.address && (data.address.city || data.address.town || data.address.suburb || data.address.state || data.address.county)) || "Your Location";
+                    setLocation(city);
+                }).catch(err => {
+                    alert("Failed to resolve location automatically. Please enter manually.");
+                    locBtn.innerText = originalText;
+                    document.getElementById('city').innerText = "Location Error";
+                });
+            }, () => {
+                alert("GPS permission denied or unavailable. Please enter your location manually.");
+                locBtn.innerText = originalText;
+                document.getElementById('city').innerText = "Permission Denied";
+            });
+        } else {
+            alert("Geolocation is not supported by your browser.");
+        }
+    }
+    </script>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block scripts %}{% endblock %}

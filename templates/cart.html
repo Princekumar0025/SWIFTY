@@ -11,6 +11,7 @@
             <thead>
                 <tr>
                     <th>Item</th>
+                    <th style="width: 60px;">Image</th>
                     <th>Quantity</th>
                     <th>Price</th>
                     <th>Total</th>
@@ -19,10 +20,11 @@
             <tbody>
                 {% for item in cart_items %}
                 <tr>
-                    <td>{{ item.name }}</td>
+                    <td style="font-weight:bold;">{{ item.name }}</td>
+                    <td><img src="{{ item.img_url }}" alt="{{ item.name }}" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"></td>
                     <td>{{ item.quantity }}</td>
                     <td>₹{{ "%.2f"|format(item.price) }}</td>
-                    <td>₹{{ "%.2f"|format(item.total) }}</td>
+                    <td style="font-weight:bold; color:var(--accent);">₹{{ "%.2f"|format(item.total) }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -46,13 +48,12 @@
     <h3>Our Top Recommendations for You</h3>
     <div>
         {% for rec in top_recs %}
-        <div class="rec-item">
-            <img src="{{ rec.img_url }}" alt="{{ rec.name }}">
+        <div class="rec-item" style="display:flex; gap:15px; margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+            <img src="{{ rec.img_url }}" alt="{{ rec.name }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
             <div class="rec-details">
-                <strong>{{ rec.name }}</strong>
-                <p style="margin:0; font-size:0.9em;">⭐ {{ rec.rating }} | ₹{{ "%.2f"|format(rec.price) }}</p>
-                <p style="margin:0; font-size:0.8em; color:#ccc;">{{ rec.quality }}</p>
-                <button class="add-to-cart-btn" data-food-id="{{ rec.id }}" style="margin-top:10px; padding: 6px 12px; width:auto;">Add to Cart</button>
+                <strong style="font-size: 16px;">{{ rec.name }}</strong>
+                <p style="margin:2px 0; font-size:14px; color: #666;">⭐ {{ rec.rating }} | <span style="color:#111; font-weight:bold;">₹{{ "%.2f"|format(rec.price) }}</span></p>
+                <button class="add-to-cart-btn" data-food-id="{{ rec.id }}" style="margin-top:5px; padding: 6px 16px; background: #e23744; color: white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Add +</button>
             </div>
         </div>
         {% endfor %}

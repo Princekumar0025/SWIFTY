@@ -7,3 +7,4 @@ python-dotenv==1.0.0
 gunicorn==21.2.0
 Flask-Mail==0.9.1
 stripe==7.9.0
+twilio==8.1.0

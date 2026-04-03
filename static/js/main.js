@@ -61,10 +61,20 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(data => {
             if (data.logged_in) {
                 if(loginBtn) loginBtn.style.display = 'none';
-                if(myOrdersBtn) myOrdersBtn.style.display = 'block';
+                if(document.getElementById('logoutBtn')) document.getElementById('logoutBtn').style.display = 'block';
+                
+                if(data.role === 'employee') {
+                    if(document.getElementById('adminPortalBtn')) document.getElementById('adminPortalBtn').style.display = 'block';
+                    if(myOrdersBtn) myOrdersBtn.style.display = 'none';
+                } else {
+                    if(document.getElementById('adminPortalBtn')) document.getElementById('adminPortalBtn').style.display = 'none';
+                    if(myOrdersBtn) myOrdersBtn.style.display = 'block';
+                }
             } else {
                 if(loginBtn) loginBtn.style.display = 'block';
                 if(myOrdersBtn) myOrdersBtn.style.display = 'none';
+                if(document.getElementById('adminPortalBtn')) document.getElementById('adminPortalBtn').style.display = 'none';
+                if(document.getElementById('logoutBtn')) document.getElementById('logoutBtn').style.display = 'none';
             }
         });
     }
@@ -95,11 +105,13 @@ document.addEventListener('DOMContentLoaded', () => {
         otpForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const email = document.getElementById('email_otp').value;
+            const roleSelect = document.getElementById('login_role');
+            const role = roleSelect ? roleSelect.value : 'customer';
             // Use login endpoint nicely
             fetch('/api/auth/send_otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email })
+                body: JSON.stringify({ email: email, role: role })
             }).then(response => response.json())
             .then(json => {
                 if (json.success) {
@@ -141,17 +153,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+    // Legacy auto populate code has been stripped so Jinja renders correctly.
     
-    // Auto populate city based on timezone
-    try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        const city = tz.includes('/') ? tz.split('/').pop().replace('_', ' ') : 'your city';
-        if(document.getElementById('city')) document.getElementById('city').textContent = city;
-        if(document.getElementById('city2')) document.getElementById('city2').textContent = city;
-    } catch (e) {
-        if(document.getElementById('city')) document.getElementById('city').textContent = 'your city';
-    }
-
     // Side Drawer Logic
     const cartDrawer = document.getElementById('cartDrawer');
     const drawerOverlay = document.getElementById('drawerOverlay');
@@ -215,10 +218,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     const rows = table.querySelectorAll('tbody tr');
                     rows.forEach(row => {
                         const cells = row.querySelectorAll('td');
+                        const imgSrc = cells[1].querySelector('img') ? cells[1].querySelector('img').src : '';
                         itemsHtml += `
-                            <div class="item-row" style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px;">
-                                <span>${cells[0].textContent} (x${cells[1].textContent})</span>
-                                <strong>${cells[3].textContent}</strong>
+                            <div class="item-row" style="display:flex; gap: 12px; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px; align-items:center;">
+                                ${imgSrc ? `<img src="${imgSrc}" style="width: 45px; height: 45px; border-radius: 6px; object-fit: cover; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">` : ''}
+                                <div style="flex:1;">
+                                    <div style="font-weight:bold; font-size:13px;">${cells[0].textContent}</div>
+                                    <div style="color:#666; font-size:11px;">Qty: ${cells[2].textContent}</div>
+                                </div>
+                                <strong style="color:var(--accent);">${cells[4].textContent}</strong>
                             </div>
                         `;
                     });

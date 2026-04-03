@@ -32,20 +32,20 @@
             {% endif %}
 
             <div class="scroller" aria-label="Popular categories">
-                <article class="cat"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400&auto=format&fit=crop" alt="Biryani">
+                <article class="cat" onclick="filterCategory('Biryani')" style="cursor: pointer;"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400&auto=format&fit=crop" alt="Biryani">
                     <div><b>Biryani</b><div class="muted">Smoky & flavorful</div></div>
                 </article>
-                <article class="cat"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=400&auto=format&fit=crop" alt="Pizza">
+                <article class="cat" onclick="filterCategory('Pizza')" style="cursor: pointer;"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=400&auto=format&fit=crop" alt="Pizza">
                     <div><b>Pizza</b><div class="muted">Cheesy goodness</div></div>
                 </article>
-                <article class="cat"><img src="https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=400&auto=format&fit=crop" alt="Burgers">
+                <article class="cat" onclick="filterCategory('Burgers')" style="cursor: pointer;"><img src="https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=400&auto=format&fit=crop" alt="Burgers">
                     <div><b>Burgers</b><div class="muted">Grilled & juicy</div></div>
                 </article>
-                <article class="cat"><img src="https://images.unsplash.com/photo-1604908554028-0508d2b36446?q=80&w=400&auto=format&fit=crop" alt="Desserts">
+                <article class="cat" onclick="filterCategory('Desserts')" style="cursor: pointer;"><img src="https://images.unsplash.com/photo-1604908554028-0508d2b36446?q=80&w=400&auto=format&fit=crop" alt="Desserts">
                     <div><b>Desserts</b><div class="muted">Sweet treats</div></div>
                 </article>
-                <article class="cat"><img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=400&auto=format&fit=crop" alt="South Indian">
-                    <div><b>South Indian</b><div class="muted">Crisp & comforting</div></div>
+                <article class="cat" onclick="filterCategory('Chicken')" style="cursor: pointer;"><img src="https://images.unsplash.com/photo-1513639776629-7b61b0ac49cb?q=80&w=400&auto=format&fit=crop" alt="Fried Chicken">
+                    <div><b>Chicken</b><div class="muted">Crisp & comforting</div></div>
                 </article>
             </div>
         </div>
@@ -64,25 +64,55 @@
 </section>
 
 <section class="section">
-    <h2>Top picks in <span id="city2">Calcutta</span></h2>
-    <p class="muted">Handpicked restaurants with great ratings and fast delivery.</p>
+    {% if location_not_found and location %}
+    <div style="background: #fff3cd; color: #856404; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #ffeeba; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 15px;">
+        <div style="width: 100%;">
+            <h3 style="margin: 0 0 5px 0;">We don't deliver to <span style="font-weight:900;">{{ location }}</span>... yet! 🛵</h3>
+            <p style="margin: 0; font-size: 14px;">We couldn't find active restaurants in your specific area. Join our Waitlist to be notified instantly when we launch near you!</p>
+        </div>
+        <a href="/waitlist" style="background: #e23744; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; width: 100%; text-align: center;">Notify Me When Launched</a>
+    </div>
+    {% endif %}
+
+    <div style="display: flex; justify-content: space-between; align-items: end; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 20px;">
+        <div>
+            <h2 id="topHeadline">Top Restaurant brands in <span id="city2" style="color:#e23744;">{{ location }}</span></h2>
+            <p class="muted">Handpicked restaurants delivering right to your door.</p>
+            <button id="clearFiltersBtn" onclick="clearFilters()" style="display: none; margin-top: 10px; background: #ffe5e5; color: #d92626; border: 1px solid #ffcccc; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;">✕ Clear Filter</button>
+        </div>
+        <div>
+            <select id="sortDropdown" onchange="sortRestaurants()" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-weight: bold; background: white; cursor: pointer;">
+                <option value="relevance">Sort by: Relevance</option>
+                <option value="rating">Rating: High to Low</option>
+                <option value="time">Delivery Time: Fast to Slow</option>
+            </select>
+        </div>
+    </div>
+    
     <div class="grid" id="grid">
-        {% for r in foods %}
-        <article class="card">
-            <div class="ratio">
-                <img loading="lazy" src="{{ r.img_url }}" alt="{{ r.name }}" onload="this.style.opacity=1; this.parentElement.style.animation='none'">
-            </div>
-            <div class="content">
-                <div class="title">{{ r.name }}</div>
-                <div class="muted">{{ r.tags }}</div>
-                <div class="meta">
-                    <span class="badge rating">⭐ {{ r.rating }}</span>
-                    <span class="badge">⏱️ {{ r.prep_time }} mins</span>
-                    <span class="badge">₹{{ "%.2f"|format(r.price) }}</span>
+        {% for r in restaurants %}
+        <a href="/restaurant/{{ r.id }}" style="text-decoration: none; color: inherit;">
+            <article class="card">
+                <div class="ratio">
+                    <img loading="lazy" src="{{ r.img_url }}" alt="{{ r.name }}" onload="this.style.opacity=1; this.parentElement.style.animation='none'">
+                    {% if r.offer %}
+                    <div style="position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.8); color: white; padding: 4px 8px; font-weight: bold; border-radius: 4px; font-size: 14px;">
+                        {{ r.offer }}
+                    </div>
+                    {% endif %}
                 </div>
-                <button class="add-to-cart-btn" data-food-id="{{ r.id }}">Add to Cart</button>
-            </div>
-        </article>
+                <div class="content">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div class="title">{{ r.name }}</div>
+                        <span class="badge rating" style="background: #24963f; color: white;">⭐ {{ r.rating }}</span>
+                    </div>
+                    <div class="muted">{{ r.categories }}</div>
+                    <div class="meta" style="margin-top: 5px;">
+                        <span class="badge">⏱️ {{ r.prep_time }}</span>
+                    </div>
+                </div>
+            </article>
+        </a>
         {% endfor %}
     </div>
 </section>
@@ -105,27 +135,67 @@
     const searchInput = document.getElementById('search');
     const findBtn = document.getElementById('findBtn');
     
+    let currentCategoryFilter = '';
+
     function filter() {
         if (!searchInput) return;
         const q = searchInput.value.toLowerCase().trim();
-        const cards = document.querySelectorAll('#grid .card');
+        const cards = document.querySelectorAll('#grid > a');
         
-        cards.forEach(card => {
+        cards.forEach(linkWrapper => {
+            const card = linkWrapper.querySelector('.card');
             const title = card.querySelector('.title').textContent.toLowerCase();
             const tags = card.querySelector('.muted').textContent.toLowerCase();
-            if (title.includes(q) || tags.includes(q)) {
-                card.style.display = 'flex';
-            } else {
-                card.style.display = 'none';
-            }
+            
+            let show = true;
+            if (q && !title.includes(q) && !tags.includes(q)) show = false;
+            if (currentCategoryFilter && !tags.includes(currentCategoryFilter.toLowerCase())) show = false;
+
+            linkWrapper.style.display = show ? 'block' : 'none';
         });
+    }
+
+    function filterCategory(cat) {
+        currentCategoryFilter = cat;
+        document.getElementById('topHeadline').innerHTML = `Best <b>${cat}</b> near you!`;
+        document.getElementById('clearFiltersBtn').style.display = 'inline-block';
+        filter();
+    }
+
+    function clearFilters() {
+        currentCategoryFilter = '';
+        if(searchInput) searchInput.value = '';
+        document.getElementById('topHeadline').innerHTML = `Top Restaurant brands in <span id="city2" style="color:#e23744;">{{ location }}</span>`;
+        document.getElementById('clearFiltersBtn').style.display = 'none';
+        filter();
+    }
+
+    function sortRestaurants() {
+        const drop = document.getElementById('sortDropdown').value;
+        const grid = document.getElementById('grid');
+        const cardsArray = Array.from(grid.querySelectorAll('a'));
+
+        cardsArray.sort((a, b) => {
+            if (drop === 'rating') {
+                const ratingA = parseFloat(a.querySelector('.rating').textContent.replace(/[^0-9.]/g, ''));
+                const ratingB = parseFloat(b.querySelector('.rating').textContent.replace(/[^0-9.]/g, ''));
+                return ratingB - ratingA;
+            } else if (drop === 'time') {
+                const timeA = parseInt(a.querySelector('.meta .badge').textContent.match(/\d+/)[0]);
+                const timeB = parseInt(b.querySelector('.meta .badge').textContent.match(/\d+/)[0]);
+                return timeA - timeB;
+            }
+            return 0; // Relevance keep original
+        });
+
+        cardsArray.forEach(card => grid.appendChild(card));
     }
 
     if (findBtn) {
         findBtn.addEventListener('click', filter);
     }
     if (searchInput) {
-        searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') filter(); });
+        searchInput.addEventListener('input', filter); // Instant search!
     }
 </script>
 {% endblock %}
